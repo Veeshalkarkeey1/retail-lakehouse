@@ -1,0 +1,12 @@
+resources:
+  jobs:
+    retail_job:
+      name: retail_job_bundle
+      trigger:
+        pause_status: UNPAUSED
+        file_arrival:
+          url: ${var.landing_path}/
+      tasks:
+        - task_key: run_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.retail.id}

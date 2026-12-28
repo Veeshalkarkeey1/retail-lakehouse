@@ -1,0 +1,17 @@
+resources:
+  pipelines:
+    retail:
+      name: retail_pipeline_bundle
+      serverless: true
+      catalog: ${var.catalog}
+      schema: ${var.bronze_schema}
+      root_path: ../src
+      libraries:
+        - glob:
+            include: ../src/pipeline/**
+      configuration:
+        source_path: ${var.landing_path}
+        catalog: ${var.catalog}
+        bronze_schema: ${var.bronze_schema}
+        silver_schema: ${var.silver_schema}
+        gold_schema: ${var.gold_schema}
