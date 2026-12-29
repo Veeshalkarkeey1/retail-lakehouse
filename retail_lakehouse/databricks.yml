@@ -1,3 +1,38 @@
+bundle:
+  name: retail_lakehouse
+
+include:
+  - resources/*.yml
+
+workspace:
+  host: https://dbc-f80db77f-aa8d.cloud.databricks.com
+
+variables:
+  catalog:
+    default: dev_catalog
+  bronze_schema:
+    default: bronze
+  silver_schema:
+    default: silver
+  gold_schema:
+    default: gold
+  landing_path:
+    default: /Volumes/dev_catalog/bronze/landing
+  trigger_status:
+    default: UNPAUSED
+
+targets:
+  dev:
+    default: true
+    mode: development
+
+  test:
+    mode: development
+    variables:
+      catalog: test_catalog
+      landing_path: /Volumes/test_catalog/bronze/landing
+      trigger_status: PAUSED
+
   prod:
     mode: production
     workspace:
