@@ -1,9 +1,9 @@
 resources:
   jobs:
     retail_job:
-      name: retail_job_bundle
+      name: retail_job_${bundle.target}
       trigger:
-        pause_status: UNPAUSED
+        pause_status: ${var.trigger_status}
         file_arrival:
           url: ${var.landing_path}/
       tasks:

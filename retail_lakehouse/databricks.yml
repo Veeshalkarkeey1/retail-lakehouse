@@ -1,24 +1,14 @@
-bundle:
-  name: retail_lakehouse
-
-include:
-  - resources/*.yml
-
-variables:
-  catalog:
-    default: dev_catalog
-  bronze_schema:
-    default: bronze
-  silver_schema:
-    default: silver
-  gold_schema:
-    default: gold
-  landing_path:
-    default: /Volumes/dev_catalog/bronze/landing
-
-targets:
-  dev:
-    default: true
-    mode: development
+  prod:
+    mode: production
     workspace:
-      host: https://dbc-f80db77f-aa8d.cloud.databricks.com
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: prod_catalog
+      landing_path: /Volumes/prod_catalog/bronze/landing
+    run_as:
+      service_principal_name: 05c914b3-c18a-487b-bbd7-1482b404a80c
+    permissions:
+      - user_name: ${workspace.current_user.userName}
+        level: CAN_MANAGE
+      - service_principal_name: 05c914b3-c18a-487b-bbd7-1482b404a80c
+        level: CAN_MANAGE

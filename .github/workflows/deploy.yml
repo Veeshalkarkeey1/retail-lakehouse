@@ -1,0 +1,19 @@
+name: deploy-prod
+on:
+  push:
+    branches: [main]
+    paths: ["retail_lakehouse/**"]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production   # waits for a reviewer's approval
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    defaults:
+      run:
+        working-directory: retail_lakehouse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle deploy -t prod
