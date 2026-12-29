@@ -1,7 +1,7 @@
 resources:
   pipelines:
     retail:
-      name: retail_pipeline_bundle
+      name: retail_pipeline_${bundle.target}
       serverless: true
       catalog: ${var.catalog}
       schema: ${var.bronze_schema}

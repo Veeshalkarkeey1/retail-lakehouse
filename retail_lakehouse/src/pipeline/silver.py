@@ -1,26 +1,30 @@
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
+from transforms.rules import VALID_ORDER, invalid_orders
+
 CAT = spark.conf.get("catalog")
 BRONZE = f"{CAT}.{spark.conf.get('bronze_schema')}"
 SILVER = f"{CAT}.{spark.conf.get('silver_schema')}"
-VALID = "order_id IS NOT NULL AND amount IS NOT NULL AND amount >= 0"
+
 
 # Orders: drop bad rows, keep them in quarantine, deduplicate
 @dp.temporary_view()
-@dp.expect_or_drop("valid_order", VALID)
+@dp.expect_or_drop("valid_order", VALID_ORDER)
 def orders_valid():
     return spark.readStream.table(f"{BRONZE}.orders_raw")
 
+
 @dp.table(name=f"{SILVER}.orders_quarantine")
 def orders_quarantine():
-    return (spark.readStream.table(f"{BRONZE}.orders_raw")
-            .where(f"NOT coalesce({VALID}, false)"))
+    return invalid_orders(spark.readStream.table(f"{BRONZE}.orders_raw"))
+
 
 @dp.temporary_view()
 @dp.expect_or_fail("has_customer", "customer_id IS NOT NULL")
 def orders_checked():
     return spark.readStream.table("orders_valid")
+
 
 dp.create_streaming_table(f"{SILVER}.orders")
 dp.create_auto_cdc_flow(
